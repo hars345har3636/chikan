@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wishlist - Chikankari Artisans</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="cart-section">
+        <h1>Your Wishlist</h1>
+        <div id="wishlist-items"></div>
+    </div>
+    <script>
+        function renderWishlist() {
+            const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+            const wishlistDiv = document.getElementById('wishlist-items');
+            if (!wishlist.length) {
+                wishlistDiv.innerHTML = '<p>Your wishlist is empty.</p>';
+                return;
+            }
+            let html = '<ul class="cart-list">';
+            wishlist.forEach((item, idx) => {
+                html += `<li>
+                    <span><img src="${item.image}" alt="${item.name}" style="width:60px;height:60px;object-fit:cover;border-radius:6px;margin-right:1rem;vertical-align:middle;">${item.name}</span>
+                    <span>₹${item.price}</span>
+                    <button onclick="removeFromWishlist(${idx})" style="color:red;">Remove</button>
+                </li>`;
+            });
+            html += '</ul>';
+            wishlistDiv.innerHTML = html;
+        }
+        function removeFromWishlist(idx) {
+            let wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+            wishlist.splice(idx, 1);
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            renderWishlist();
+        }
+        renderWishlist();
+    </script>
+</body>
+</html> 

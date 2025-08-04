@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="cart-wrapper">
+            <a href="cart.html" class="cart-btn">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="cart-count">0</span>
+            </a>
+        </div>
+        <nav>
+            <a href="index.html">Home</a> /
+            <a href="shop.html">Shop</a> /
+            <span>Cart</span>
+        </nav>
+    </header>
+    <main>
+        <h1>Your Shopping Cart</h1>
+        <div id="cart-items"></div>
+        <div id="cart-total"></div>
+        <button id="checkout-btn" class="btn primary-btn">Proceed to Checkout</button>
+    </main>
+    <script>
+        // Load cart from localStorage
+        const cart = JSON.parse(localStorage.getItem('chikankari_cart') || '[]');
+        const cartItemsDiv = document.getElementById('cart-items');
+        const cartTotalDiv = document.getElementById('cart-total');
+        const checkoutBtn = document.getElementById('checkout-btn');
+
+        function renderCart() {
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<p>Your cart is empty.</p>';
+                cartTotalDiv.innerHTML = '';
+                checkoutBtn.style.display = 'none';
+                return;
+            }
+            let total = 0;
+            let html = '<ul class="cart-list">';
+            cart.forEach((item, idx) => {
+                html += `<li>
+                    <span>${item.name}</span>
+                    <span>
+                        <button onclick="updateQuantity(${idx}, -1)">-</button>
+                        <input type="number" min="1" value="${item.quantity}" onchange="setQuantity(${idx}, this.value)">
+                        <button onclick="updateQuantity(${idx}, 1)">+</button>
+                    </span>
+                    <span>₹${item.price * item.quantity}</span>
+                    <button onclick="removeItem(${idx})" style="color:red;">Remove</button>
+                </li>`;
+                total += item.price * item.quantity;
+            });
+            html += '</ul>';
+            cartItemsDiv.innerHTML = html;
+            cartTotalDiv.innerHTML = `<strong>Total: ₹${total}</strong>`;
+            checkoutBtn.style.display = 'block';
+        }
+
+        function updateQuantity(idx, change) {
+            cart[idx].quantity = Math.max(1, cart[idx].quantity + change);
+            localStorage.setItem('chikankari_cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function setQuantity(idx, value) {
+            const qty = Math.max(1, parseInt(value) || 1);
+            cart[idx].quantity = qty;
+            localStorage.setItem('chikankari_cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        function removeItem(idx) {
+            cart.splice(idx, 1);
+            localStorage.setItem('chikankari_cart', JSON.stringify(cart));
+            renderCart();
+        }
+
+        checkoutBtn.onclick = function() {
+            window.location.href = 'checkout.html';
+        };
+
+        renderCart();
+    </script>
+</body>
+</html> 

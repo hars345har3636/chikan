@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Orders - Chikankari Artisans</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="cart-section">
+        <h1>Track Your Orders</h1>
+        <div id="orders-list"></div>
+    </div>
+    <script>
+        // Get all orders from localStorage (simulate multiple orders for demo)
+        let orders = JSON.parse(localStorage.getItem('customer_orders') || '[]');
+        // For demo: also show last order if not in list
+        const lastOrder = localStorage.getItem('last_order_summary');
+        if (lastOrder) {
+            const parsed = JSON.parse(lastOrder);
+            if (!orders.find(o => o.total === parsed.total && o.subtotal === parsed.subtotal)) {
+                orders.push({
+                    id: 'ORD' + Math.floor(Math.random() * 100000),
+                    status: 'Placed',
+                    date: new Date().toLocaleDateString(),
+                    ...parsed
+                });
+                localStorage.setItem('customer_orders', JSON.stringify(orders));
+            }
+        }
+        const ordersListDiv = document.getElementById('orders-list');
+        function renderOrders() {
+            if (!orders.length) {
+                ordersListDiv.innerHTML = '<p>You have not placed any orders yet.</p>';
+                return;
+            }
+            let html = '<div class="orders-table"><table><thead><tr><th>Order ID</th><th>Date</th><th>Status</th><th>Items</th><th>Total</th></tr></thead><tbody>';
+            orders.forEach(order => {
+                html += `<tr>
+                    <td>${order.id || 'N/A'}</td>
+                    <td>${order.date || '-'}</td>
+                    <td>${order.status || 'Placed'}</td>
+                    <td>${order.items ? order.items.length : 0}</td>
+                    <td>₹${order.total ? order.total.toLocaleString('en-IN') : '-'}</td>
+                </tr>`;
+            });
+            html += '</tbody></table></div>';
+            ordersListDiv.innerHTML = html;
+        }
+        renderOrders();
+    </script>
+</body>
+</html> 
